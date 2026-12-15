@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100B20">
+  <title>SolveSnap</title>
+  <meta name="description" content="SolveSnap — ІІ-помічник для школярів. Сфотографуй. Розв’яжи. Зрозумій!">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<div id="app">
+  <!-- Бічна панель (планшет / комп'ютер) -->
+  <aside class="sidebar" aria-label="Navigation">
+    <a class="brand" href="#/home"><img src="/logo.svg" alt="" width="40" height="40"><span>SolveSnap</span></a>
+    <nav id="sideNav"></nav>
+  </aside>
+
+  <main id="main">
+    <!-- ГОЛОВНА -->
+    <section class="view" id="view-home" data-view="home">
+      <header class="topbar mobile-only">
+        <a class="brand" href="#/home"><img src="/logo.svg" alt="" width="36" height="36"><span>SolveSnap</span></a>
+        <button class="icon-btn" id="topPremium" type="button" aria-label="Premium">✨</button>
+      </header>
+
+      <div class="hero card-in" style="--i:0">
+        <p class="slogan" data-i18n="slogan"></p>
+        <h1><span data-i18n="hello"></span></h1>
+        <p class="lead" data-i18n="whatToday"></p>
+      </div>
+
+      <div class="selectors card-in" style="--i:1">
+        <label class="select-wrap">
+          <span data-i18n="grade"></span>
+          <select id="gradeSelect"></select>
+        </label>
+        <div class="usage" id="usageLine"></div>
+      </div>
+
+      <div class="composer card card-in" style="--i:2">
+        <div class="photo-preview" id="photoPreview" hidden>
+          <div class="photo-frame" id="photoFrame">
+            <img id="photoImg" alt="">
+            <div class="scan-overlay" id="scanOverlay" hidden>
+              <div class="scan-line"></div>
+              <div class="scan-text" data-i18n="scanning"></div>
+            </div>
+          </div>
+          <button type="button" class="chip small" id="removePhoto" data-i18n="removePhoto"></button>
+        </div>
+        <div class="ocr-title" id="ocrTitle" hidden data-i18n="ocrFixTitle"></div>
+        <textarea id="taskInput" rows="4" maxlength="6000" data-i18n-ph="placeholder"></textarea>
+        <button type="button" class="btn primary block" id="solveBtn"><span data-i18n="solve"></span></button>
+      </div>
+
+      <div class="capture-row card-in" style="--i:3">
+        <button type="button" class="btn camera glow" id="cameraBtn" data-i18n="camera"></button>
+        <button type="button" class="btn ghost" id="galleryBtn"><span aria-hidden="true">🖼️</span> <span data-i18n="gallery"></span></button>
+      </div>
+
+      <div class="section card-in" style="--i:4">
+        <div class="section-head">
+          <h2 data-i18n="popular"></h2>
+          <button type="button" class="link" id="toggleSubjects"></button>
+        </div>
+        <div class="subject-grid" id="subjectGrid"></div>
+      </div>
+
+      <div class="section card-in" style="--i:5">
+        <div class="section-head">
+          <h2 data-i18n="recent"></h2>
+          <a class="link" href="#/history" data-i18n="seeAll"></a>
+        </div>
+        <div id="recentList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- РЕЗУЛЬТАТ -->
+    <section class="view" id="view-result" data-view="result" hidden>
+      <header class="page-head">
+        <button class="icon-btn" id="resultBack" type="button" data-i18n-aria="back">←</button>
+        <h1 data-i18n="steps"></h1>
+      </header>
+      <div id="resultBody"></div>
+    </section>
+
+    <!-- ІСТОРІЯ -->
+    <section class="view" id="view-history" data-view="history" hidden>
+      <header class="page-head"><h1 data-i18n="historyTitle"></h1></header>
+      <div id="historyList" class="list"></div>
+    </section>
+
+    <!-- ОБРАНЕ -->
+    <section class="view" id="view-favorites" data-view="favorites" hidden>
+      <header class="page-head"><h1 data-i18n="favTitle"></h1></header>
+      <div id="favList" class="list"></div>
+    </section>
+
+    <!-- ПРОФІЛЬ -->
+    <section class="view" id="view-profile" data-view="profile" hidden>
+      <header class="page-head"><h1 data-i18n="profileTitle"></h1></header>
+      <div class="card profile-card card-in">
+        <div class="avatar" id="avatar">S</div>
+        <div class="profile-fields">
+          <label class="field"><span data-i18n="name"></span>
+            <input id="nameInput" maxlength="40" data-i18n-ph="namePlaceholder" autocomplete="off">
+          </label>
+          <label class="field"><span data-i18n="gradeLabel"></span>
+            <select id="gradeSelect2"></select>
+          </label>
+          <p class="muted" data-i18n="gradeNote"></p>
+        </div>
+      </div>
+      <div class="stats card-in" style="--i:1">
+        <div class="stat card"><b id="statSolved">0</b><span data-i18n="statSolved"></span></div>
+        <div class="stat card"><b id="statFav">0</b><span data-i18n="statFav"></span></div>
+        <div class="stat card"><b id="statToday">0</b><span data-i18n="statToday"></span></div>
+      </div>
+      <button type="button" class="premium-banner card-in" style="--i:2" id="profilePremium">
+        <span>✨ <b data-i18n="premiumTitle"></b></span><span data-i18n="premiumLead"></span>
+      </button>
+    </section>
+
+    <!-- НАЛАШТУВАННЯ -->
+    <section class="view" id="view-settings" data-view="settings" hidden>
+      <header class="page-head"><h1 data-i18n="settingsTitle"></h1></header>
+      <div class="card settings card-in">
+        <div class="setting-row">
+          <span data-i18n="language"></span>
+          <div class="seg" id="langSeg">
+            <button type="button" data-lang="uk">🇺🇦 UA</button>
+            <button type="button" data-lang="ru">RU</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div><div data-i18n="reduceMotion"></div><small class="muted" data-i18n="reduceMotionHint"></small></div>
+          <label class="switch"><input type="checkbox" id="motionToggle"><span></span></label>
+        </div>
+        <div class="setting-row">
+          <span data-i18n="clearHistory"></span>
+          <button type="button" class="btn danger small" id="clearBtn" data-i18n="delete"></button>
+        </div>
+      </div>
+      <div class="card about card-in" style="--i:1">
+        <h3 data-i18n="aboutTitle"></h3>
+        <p class="muted" data-i18n="aboutText"></p>
+        <p class="muted" data-i18n="privacy"></p>
+      </div>
+    </section>
+
+    <!-- PREMIUM -->
+    <section class="view" id="view-premium" data-view="premium" hidden>
+      <div class="premium-hero card-in">
+        <img src="/logo-mark.svg" alt="" width="84" height="84">
+        <span class="badge" data-i18n="premiumTag"></span>
+        <h1 data-i18n="premiumTitle"></h1>
+        <p class="lead" data-i18n="premiumLead"></p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature card card-in" style="--i:1"><span class="f-ic">🧠</span><div><h3 data-i18n="pf1"></h3><p class="muted" data-i18n="pf1d"></p></div></div>
+        <div class="feature card card-in" style="--i:2"><span class="f-ic">📘</span><div><h3 data-i18n="pf2"></h3><p class="muted" data-i18n="pf2d"></p></div></div>
+        <div class="feature card card-in" style="--i:3"><span class="f-ic">🚀</span><div><h3 data-i18n="pf3"></h3><p class="muted" data-i18n="pf3d"></p></div></div>
+        <div class="feature card card-in" style="--i:4"><span class="f-ic">⚡</span><div><h3 data-i18n="pf4"></h3><p class="muted" data-i18n="pf4d"></p></div></div>
+      </div>
+      <div class="plans">
+        <div class="card plan card-in" style="--i:5"><h3 data-i18n="planFree"></h3><small class="muted" data-i18n="yourPlan"></small><div class="plan-usage" id="planUsage"></div></div>
+        <div class="card plan premium card-in glow" style="--i:6"><h3>✨ <span data-i18n="planPremium"></span></h3><button type="button" class="btn primary block" id="premiumCta" data-i18n="premiumCta"></button></div>
+      </div>
+      <p class="muted center" data-i18n="premiumDemo"></p>
+    </section>
+  </main>
+
+  <!-- Нижня навігація (телефон) -->
+  <nav class="tabbar" id="tabBar" aria-label="Navigation"></nav>
+</div>
+
+<!-- Камера -->
+<div class="modal" id="cameraModal" hidden role="dialog" aria-modal="true">
+  <div class="cam-wrap">
+    <video id="camVideo" playsinline autoplay muted></video>
+    <div class="cam-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="cam-hint" data-i18n="camHint"></p>
+    <div class="cam-controls">
+      <button type="button" class="icon-btn big" id="camClose" data-i18n-aria="close">✕</button>
+      <button type="button" class="shutter" id="camShot" data-i18n-aria="takePhoto"></button>
+      <button type="button" class="icon-btn big" id="camFlip" data-i18n-aria="flip">🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- Редактор фото: обрізка та поворот -->
+<div class="modal" id="editorModal" hidden role="dialog" aria-modal="true">
+  <div class="editor">
+    <h2 data-i18n="editorTitle"></h2>
+    <div class="stage" id="stage">
+      <canvas id="editCanvas"></canvas>
+      <div class="crop" id="cropBox">
+        <span class="h tl" data-h="tl"></span><span class="h tr" data-h="tr"></span>
+        <span class="h bl" data-h="bl"></span><span class="h br" data-h="br"></span>
+      </div>
+    </div>
+    <p class="muted center" data-i18n="cropHint"></p>
+    <div class="editor-actions">
+      <button type="button" class="btn ghost" id="rotL" data-i18n-aria="rotateL">⟲</button>
+      <button type="button" class="btn ghost" id="rotR" data-i18n-aria="rotateR">⟳</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="editCancel" data-i18n="cancel"></button>
+      <button type="button" class="btn primary" id="editApply" data-i18n="apply"></button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileGallery" accept="image/*" hidden>
+<input type="file" id="fileCapture" accept="image/*" capture="environment" hidden>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="/vendor/katex/katex.min.js" defer></script>
+<script src="/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="/i18n.js"></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: solvesnap
+    runtime: docker
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DAILY_LIMIT
+        value: "20"
